@@ -1,0 +1,487 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<adv:AX_Bestandsdatenauszug xmlns:adv="http://www.adv-online.de/namespaces/adv/gid/7.1"
+  xmlns:gml="http://www.opengis.net/gml/3.2"
+  xmlns:wfs="http://www.opengis.net/wfs/2.0"
+  xmlns:xlink="http://www.w3.org/1999/xlink">
+  <adv:koordinatenangaben>
+    <adv:AA_Koordinatenreferenzsystemangaben>
+      <adv:crs xlink:href="urn:adv:crs:ETRS89_UTM32"/>
+    </adv:AA_Koordinatenreferenzsystemangaben>
+  </adv:koordinatenangaben>
+  <adv:enthaelt>
+    <wfs:FeatureCollection>
+      <wfs:member>
+        <adv:AX_Person gml:id="P1">
+          <adv:nachnameOderFirma>Müller</adv:nachnameOderFirma>
+          <adv:vorname>Anna</adv:vorname>
+        </adv:AX_Person>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Person gml:id="P2">
+          <adv:nachnameOderFirma>Schmidt</adv:nachnameOderFirma>
+          <adv:vorname>Thomas</adv:vorname>
+        </adv:AX_Person>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Buchungsblatt gml:id="BB1">
+          <adv:buchungsblattkennzeichen>0366350001927</adv:buchungsblattkennzeichen>
+        </adv:AX_Buchungsblatt>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Buchungsblatt gml:id="BB2">
+          <adv:buchungsblattkennzeichen>0366350001928</adv:buchungsblattkennzeichen>
+        </adv:AX_Buchungsblatt>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Buchungsstelle gml:id="BS1">
+          <adv:istBestandteilVon xlink:href="urn:adv:oid:BB1"/>
+        </adv:AX_Buchungsstelle>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Buchungsstelle gml:id="BS2">
+          <adv:istBestandteilVon xlink:href="urn:adv:oid:BB2"/>
+        </adv:AX_Buchungsstelle>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Namensnummer gml:id="NN1">
+          <adv:benennt xlink:href="urn:adv:oid:P1"/>
+          <adv:istBestandteilVon xlink:href="urn:adv:oid:BB1"/>
+        </adv:AX_Namensnummer>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Namensnummer gml:id="NN2">
+          <adv:benennt xlink:href="urn:adv:oid:P2"/>
+          <adv:istBestandteilVon xlink:href="urn:adv:oid:BB2"/>
+        </adv:AX_Namensnummer>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Flurstueck gml:id="FS1">
+          <adv:position>
+            <gml:Surface>
+              <gml:patches>
+                <gml:PolygonPatch>
+                  <gml:exterior>
+                    <gml:Ring>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500000.0 5700000.0 500080.0 5700000.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500080.0 5700000.0 500080.0 5700060.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500080.0 5700060.0 500000.0 5700060.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500000.0 5700060.0 500000.0 5700000.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                    </gml:Ring>
+                  </gml:exterior>
+                </gml:PolygonPatch>
+              </gml:patches>
+            </gml:Surface>
+          </adv:position>
+          <adv:flurstuecksnummer>
+            <adv:AX_Flurstuecksnummer>
+              <adv:zaehler>1234</adv:zaehler>
+              <adv:nenner>1</adv:nenner>
+            </adv:AX_Flurstuecksnummer>
+          </adv:flurstuecksnummer>
+          <adv:flurstueckskennzeichen>036635009012340001__</adv:flurstueckskennzeichen>
+          <adv:amtlicheFlaeche uom="urn:adv:uom:m2">4800.0</adv:amtlicheFlaeche>
+          <adv:istGebucht xlink:href="urn:adv:oid:BS1"/>
+        </adv:AX_Flurstueck>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Flurstueck gml:id="FS2">
+          <adv:position>
+            <gml:Surface>
+              <gml:patches>
+                <gml:PolygonPatch>
+                  <gml:exterior>
+                    <gml:Ring>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500080.0 5700000.0 500160.0 5700000.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500160.0 5700000.0 500160.0 5700055.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500160.0 5700055.0 500080.0 5700055.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500080.0 5700055.0 500080.0 5700000.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                    </gml:Ring>
+                  </gml:exterior>
+                </gml:PolygonPatch>
+              </gml:patches>
+            </gml:Surface>
+          </adv:position>
+          <adv:flurstuecksnummer>
+            <adv:AX_Flurstuecksnummer>
+              <adv:zaehler>1234</adv:zaehler>
+              <adv:nenner>2</adv:nenner>
+            </adv:AX_Flurstuecksnummer>
+          </adv:flurstuecksnummer>
+          <adv:istGebucht xlink:href="urn:adv:oid:BS2"/>
+        </adv:AX_Flurstueck>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Wohnbauflaeche gml:id="WB1">
+          <adv:position>
+            <gml:Surface>
+              <gml:patches>
+                <gml:PolygonPatch>
+                  <gml:exterior>
+                    <gml:Ring>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500005.0 5700005.0 500075.0 5700005.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500075.0 5700005.0 500075.0 5700055.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500075.0 5700055.0 500005.0 5700055.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500005.0 5700055.0 500005.0 5700005.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                    </gml:Ring>
+                  </gml:exterior>
+                </gml:PolygonPatch>
+              </gml:patches>
+            </gml:Surface>
+          </adv:position>
+        </adv:AX_Wohnbauflaeche>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_IndustrieUndGewerbeflaeche gml:id="IG1">
+          <adv:position>
+            <gml:Surface>
+              <gml:patches>
+                <gml:PolygonPatch>
+                  <gml:exterior>
+                    <gml:Ring>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500085.0 5700005.0 500155.0 5700005.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500155.0 5700005.0 500155.0 5700050.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500155.0 5700050.0 500085.0 5700050.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500085.0 5700050.0 500085.0 5700005.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                    </gml:Ring>
+                  </gml:exterior>
+                </gml:PolygonPatch>
+              </gml:patches>
+            </gml:Surface>
+          </adv:position>
+        </adv:AX_IndustrieUndGewerbeflaeche>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Gebaeude gml:id="G1">
+          <adv:position>
+            <gml:Surface>
+              <gml:patches>
+                <gml:PolygonPatch>
+                  <gml:exterior>
+                    <gml:Ring>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500015.0 5700012.0 500055.0 5700012.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500055.0 5700012.0 500055.0 5700038.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500055.0 5700038.0 500015.0 5700038.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500015.0 5700038.0 500015.0 5700012.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                    </gml:Ring>
+                  </gml:exterior>
+                </gml:PolygonPatch>
+              </gml:patches>
+            </gml:Surface>
+          </adv:position>
+          <adv:gebaeudefunktion>3100</adv:gebaeudefunktion>
+          <adv:zeigtAuf xlink:href="#LH1"/>
+        </adv:AX_Gebaeude>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_LagebezeichnungMitHausnummer gml:id="LH1">
+          <adv:land>05</adv:land>
+          <adv:regierungsbezirk>1</adv:regierungsbezirk>
+          <adv:kreis>58</adv:kreis>
+          <adv:gemeinde>024</adv:gemeinde>
+          <adv:lage>Musterstraße</adv:lage>
+          <adv:hausnummer>12</adv:hausnummer>
+        </adv:AX_LagebezeichnungMitHausnummer>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_GeoreferenzierteGebaeudeadresse gml:id="GA1">
+          <adv:position>
+            <gml:Point>
+              <gml:pos>500035.0 5700025.0</gml:pos>
+            </gml:Point>
+          </adv:position>
+          <adv:hausnummer>12</adv:hausnummer>
+          <adv:ortsteil>Musterort</adv:ortsteil>
+        </adv:AX_GeoreferenzierteGebaeudeadresse>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Strassenverkehr gml:id="ST1">
+          <adv:position>
+            <gml:Surface>
+              <gml:patches>
+                <gml:PolygonPatch>
+                  <gml:exterior>
+                    <gml:Ring>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>499990.0 5699988.0 500170.0 5699988.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500170.0 5699988.0 500170.0 5700000.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>500170.0 5700000.0 499990.0 5700000.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                      <gml:curveMember>
+                        <gml:Curve>
+                          <gml:segments>
+                            <gml:LineStringSegment>
+                              <gml:posList>499990.0 5700000.0 499990.0 5699988.0</gml:posList>
+                            </gml:LineStringSegment>
+                          </gml:segments>
+                        </gml:Curve>
+                      </gml:curveMember>
+                    </gml:Ring>
+                  </gml:exterior>
+                </gml:PolygonPatch>
+              </gml:patches>
+            </gml:Surface>
+          </adv:position>
+        </adv:AX_Strassenverkehr>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Grenzpunkt gml:id="GP1">
+          <adv:punktkennung>GP-1</adv:punktkennung>
+          <adv:abmarkung_Marke>1000</adv:abmarkung_Marke>
+        </adv:AX_Grenzpunkt>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_PunktortTA gml:id="PO1">
+          <adv:position>
+            <gml:Point>
+              <gml:pos>500000.0 5700000.0</gml:pos>
+            </gml:Point>
+          </adv:position>
+          <adv:istTeilVon xlink:href="urn:adv:oid:GP1"/>
+        </adv:AX_PunktortTA>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Grenzpunkt gml:id="GP2">
+          <adv:punktkennung>GP-2</adv:punktkennung>
+          <adv:abmarkung_Marke>1000</adv:abmarkung_Marke>
+        </adv:AX_Grenzpunkt>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_PunktortTA gml:id="PO2">
+          <adv:position>
+            <gml:Point>
+              <gml:pos>500160.0 5700000.0</gml:pos>
+            </gml:Point>
+          </adv:position>
+          <adv:istTeilVon xlink:href="urn:adv:oid:GP2"/>
+        </adv:AX_PunktortTA>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Gebaeudepunkt gml:id="GBP1">
+          <adv:punktkennung>GBP-12</adv:punktkennung>
+        </adv:AX_Gebaeudepunkt>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_PunktortTA gml:id="PO3">
+          <adv:position>
+            <gml:Point>
+              <gml:pos>500015.0 5700012.0</gml:pos>
+            </gml:Point>
+          </adv:position>
+          <adv:istTeilVon xlink:href="urn:adv:oid:GBP1"/>
+        </adv:AX_PunktortTA>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Gebaeudepunkt gml:id="GBP2">
+          <adv:punktkennung>GBP-13</adv:punktkennung>
+        </adv:AX_Gebaeudepunkt>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_PunktortTA gml:id="PO4">
+          <adv:position>
+            <gml:Point>
+              <gml:pos>500055.0 5700038.0</gml:pos>
+            </gml:Point>
+          </adv:position>
+          <adv:istTeilVon xlink:href="urn:adv:oid:GBP2"/>
+        </adv:AX_PunktortTA>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_Aufnahmepunkt gml:id="AP1">
+          <adv:punktkennung>AP-1</adv:punktkennung>
+        </adv:AX_Aufnahmepunkt>
+      </wfs:member>
+      <wfs:member>
+        <adv:AX_PunktortAG gml:id="PO5">
+          <adv:position>
+            <gml:Point>
+              <gml:pos>500080.0 5700055.0</gml:pos>
+            </gml:Point>
+          </adv:position>
+          <adv:istTeilVon xlink:href="urn:adv:oid:AP1"/>
+        </adv:AX_PunktortAG>
+      </wfs:member>
+    </wfs:FeatureCollection>
+  </adv:enthaelt>
+</adv:AX_Bestandsdatenauszug>

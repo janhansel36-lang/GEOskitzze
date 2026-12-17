@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="GEOskizzen">
+  <rect width="128" height="128" rx="22" fill="#1a2332"/>
+  <rect x="6" y="6" width="116" height="116" rx="18" fill="none" stroke="#e8a317" stroke-width="8"/>
+  <text x="64" y="82" text-anchor="middle" font-family="Arial Black, Helvetica, sans-serif" font-size="52" font-weight="800" fill="#e8a317">GS</text>
+</svg>

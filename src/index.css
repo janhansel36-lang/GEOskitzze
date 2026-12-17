@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0f141c;
+  --bg-elevated: #1a2332;
+  --bg-panel: #222d3f;
+  --bg-hover: #2a3850;
+  --border: #334155;
+  --border-strong: #475569;
+  --text: #e8eef6;
+  --text-muted: #94a3b8;
+  --accent: #e8a317;
+  --accent-soft: rgba(232, 163, 23, 0.16);
+  --accent-text: #1a2332;
+  --danger: #ef6b5a;
+  --success: #3db89a;
+  --nas-parcel: #5b8def;
+  --nas-building: #c47a4a;
+  --nas-road: #6b7c93;
+  --nas-label: #cbd5e1;
+  --sketch: #f4f7fb;
+  --font: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --toolbar-size: 48px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+.panel-enter {
+  animation: panel-in 180ms ease-out;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulse-accent {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(232, 163, 23, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(232, 163, 23, 0);
+  }
+}
+
+.tool-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  outline: 1px solid rgba(232, 163, 23, 0.45);
+}
+
+.canvas-stage {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.canvas-stage[data-tool="pan"] {
+  cursor: grab;
+}
+
+.canvas-stage[data-tool="pan"].is-panning {
+  cursor: grabbing;
+}
+
+.canvas-stage[data-tool="select"] {
+  cursor: default;
+}
+
+/* schmale Werkzeugleiste: Scrollbalken unaufdringlich */
+nav.overflow-y-auto::-webkit-scrollbar {
+  width: 4px;
+}
