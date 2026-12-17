@@ -205,6 +205,18 @@ export function styleForTypeName(typeName: string): FeatureStyle {
       labelPriority: 6,
     }
 
+  if (t === 'Antragsgebiet')
+    return {
+      kind: 'other',
+      fill: 'none',
+      stroke: '#c2410c',
+      hatch: 'none',
+      hatchColor: '#c2410c',
+      hatchSpacing: 2.5,
+      lineWidth: 2.5,
+      labelPriority: 9,
+    }
+
   if (/^AP_LPO$/i.test(t))
     return {
       kind: 'other',

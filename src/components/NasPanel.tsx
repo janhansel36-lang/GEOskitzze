@@ -14,9 +14,10 @@ import {
   Triangle,
   Type,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import type { NasDocument, NasFeature, NasFeatureKind, NasLayerVisibility } from '../types'
 import { summarizeNas } from '../lib/nas/parser'
+import { antragOf } from '../lib/nas/antrag'
 import {
   formatPropertyValue,
   labelForProperty,
@@ -75,7 +76,7 @@ type Props = {
   busy: boolean
   error: string | null
   onClose: () => void
-  onImportFile: (file: File) => void
+  onImportFiles: (files: File[]) => void
   onClearNas: () => void
   onVisibilityChange: (next: NasLayerVisibility) => void
   onFit: () => void
@@ -92,7 +93,7 @@ export function NasPanel({
   busy,
   error,
   onClose,
-  onImportFile,
+  onImportFiles,
   onClearNas,
   onVisibilityChange,
   onFit,
@@ -101,6 +102,7 @@ export function NasPanel({
   onClearSelection,
 }: Props) {
   const counts = nas ? summarizeNas(nas) : null
+  const antrag = antragOf(nas)
   const [tab, setTab] = useState<Tab>(selected ? 'info' : nas ? 'layers' : 'file')
   const pointTotal =
     (counts?.boundary ?? 0) + (counts?.buildingPoint ?? 0) + (counts?.surveyPoint ?? 0)
@@ -305,16 +307,17 @@ export function NasPanel({
           <section className="space-y-3">
             <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg-panel)] px-3 py-5 text-sm font-medium hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]">
               <FileUp size={18} />
-              NAS oder Projekt öffnen
+              NAS (+ info.json) oder Projekt öffnen
               <input
                 type="file"
+                multiple
                 accept=".xml,.nas,.gml,.json,text/xml,application/xml,application/json"
                 className="hidden"
                 disabled={busy}
                 onChange={(e) => {
-                  const file = e.target.files?.[0]
-                  if (file) {
-                    onImportFile(file)
+                  const files = Array.from(e.target.files ?? [])
+                  if (files.length) {
+                    onImportFiles(files)
                     setTab('layers')
                   }
                   e.currentTarget.value = ''
@@ -348,6 +351,16 @@ export function NasPanel({
                   <span>Verm.pkt.: {counts?.surveyPoint ?? 0}</span>
                   <span>Schraffur: {counts?.landuse ?? 0}</span>
                 </div>
+                {antrag && (
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 border-t border-[var(--border)] pt-2">
+                    {Object.entries(antrag.properties).map(([k, v]) => (
+                      <Fragment key={k}>
+                        <dt>{labelForProperty(k)}</dt>
+                        <dd className="truncate text-[var(--text)]">{v}</dd>
+                      </Fragment>
+                    ))}
+                  </dl>
+                )}
                 <div className="flex items-center gap-2 pt-1">
                   <IconButton label="Einpassen" onClick={onFit}>
                     <Focus size={16} />

@@ -42,6 +42,7 @@ import {
   viewportWorldBounds,
 } from './lib/geometry'
 import { parseNasXml } from './lib/nas/parser'
+import { antragOf, parseNasInfoJson, withAntrag } from './lib/nas/antrag'
 import { distToSegment, groupIdsFor } from './lib/sketchHit'
 import { buildingItems, formatMeasureLabel, oppositeSideCheck } from './lib/building'
 import { useSketchHistory } from './hooks/useSketchHistory'
@@ -114,10 +115,12 @@ function loadAutosave(): Autosave | null {
   }
 }
 
-function loadSavedNas(): { fileName: string; text: string } | null {
+type SavedNas = { fileName: string; text: string; antrag?: NasFeature }
+
+function loadSavedNas(): SavedNas | null {
   try {
     const raw = localStorage.getItem(NAS_KEY)
-    return raw ? (JSON.parse(raw) as { fileName: string; text: string }) : null
+    return raw ? (JSON.parse(raw) as SavedNas) : null
   } catch {
     return null
   }
@@ -299,20 +302,32 @@ export default function App() {
       const el = stageRef.current
       if (!el) return
       const { width, height } = el.getBoundingClientRect()
-      setViewport(fitBoundsToView(doc.bounds, width, height))
+      const antrag = antragOf(doc)?.lines[0]
+      const b = emptyBounds()
+      if (antrag) expandBounds(b, antrag)
+      // mit Antragsgebiet: darauf einpassen (etwas Rand), sonst ganze NAS
+      const pad = antrag ? Math.max(b.maxX - b.minX, b.maxY - b.minY) * 0.15 : 0
+      setViewport(
+        fitBoundsToView(
+          antrag ? { minX: b.minX - pad, minY: b.minY - pad, maxX: b.maxX + pad, maxY: b.maxY + pad } : doc.bounds,
+          width,
+          height,
+        ),
+      )
     })
     if (window.innerWidth >= 768) setPanelOpen(true)
   }, [])
 
   const importNasText = useCallback(
-    async (text: string, fileName: string) => {
+    async (text: string, fileName: string, antrag?: NasFeature) => {
       setBusy(true)
       setError(null)
       try {
-        const doc = parseNasXml(text, fileName)
+        const parsed = parseNasXml(text, fileName)
+        const doc = antrag ? withAntrag(parsed, antrag) : parsed
         applyNas(doc)
         try {
-          localStorage.setItem(NAS_KEY, JSON.stringify({ fileName, text }))
+          localStorage.setItem(NAS_KEY, JSON.stringify({ fileName, text, antrag } satisfies SavedNas))
         } catch {
           // Zu groß für localStorage: lieber keine als eine veraltete NAS wiederherstellen
           localStorage.removeItem(NAS_KEY)
@@ -327,11 +342,51 @@ export default function App() {
     [applyNas],
   )
 
-  const onImportFile = useCallback(
-    async (file: File) => {
-      const text = await file.text()
+  /** Begleitdatei (*.info.json) an die schon geladene NAS hängen */
+  const attachAntrag = useCallback(
+    (antrag: NasFeature) => {
+      if (!nas) {
+        setError('Zuerst die NAS-Datei (.xml) öffnen – oder NAS und info.json zusammen auswählen.')
+        return
+      }
+      applyNas(withAntrag(nas, antrag))
+      const saved = loadSavedNas()
+      if (saved) {
+        try {
+          localStorage.setItem(NAS_KEY, JSON.stringify({ ...saved, antrag } satisfies SavedNas))
+        } catch {
+          // NAS-Text passt nicht mehr: Antragsgebiet gilt nur bis zum Neustart
+        }
+      }
+    },
+    [nas, applyNas],
+  )
+
+  const onImportFiles = useCallback(
+    async (files: File[]) => {
+      const texts = await Promise.all(files.map((f) => f.text()))
+      let antrag: NasFeature | undefined
+      let rest: Array<{ file: File; text: string }> = []
+      try {
+        files.forEach((file, i) => {
+          const a = texts[i].trimStart().startsWith('{') ? parseNasInfoJson(texts[i]) : null
+          if (a) antrag = a
+          else rest.push({ file, text: texts[i] })
+        })
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'info.json konnte nicht gelesen werden.')
+        return
+      }
+      if (antrag?.label) setMeta((m) => (m.auftrag.trim() ? m : { ...m, auftrag: antrag!.label! }))
+      if (!rest.length) {
+        if (antrag) attachAntrag(antrag)
+        return
+      }
+      // shortcut: bei Mehrfachauswahl zählt nur die erste NAS/Projektdatei
+      rest = rest.slice(0, 1)
+      const { file, text } = rest[0]
       if (!text.trimStart().startsWith('{')) {
-        await importNasText(text, file.name)
+        await importNasText(text, file.name, antrag)
         return
       }
       try {
@@ -354,7 +409,7 @@ export default function App() {
         setError(err instanceof Error ? err.message : 'Projekt konnte nicht geöffnet werden.')
       }
     },
-    [importNasText, history, applyNas],
+    [importNasText, history, applyNas, attachAntrag],
   )
 
   const clearNas = useCallback(() => {
@@ -374,7 +429,7 @@ export default function App() {
           ? parseProjectPackage(savedNas.text).nas
           : parseNasXml(savedNas.text, savedNas.fileName)
       if (doc) {
-        applyNas(doc)
+        applyNas(savedNas?.antrag ? withAntrag(doc, savedNas.antrag) : doc)
         return
       }
     } catch {
@@ -1057,7 +1112,7 @@ export default function App() {
               busy={busy}
               error={error}
               onClose={() => setPanelOpen(false)}
-              onImportFile={onImportFile}
+              onImportFiles={onImportFiles}
               onClearNas={clearNas}
               onVisibilityChange={setVisibility}
               onFit={fitView}

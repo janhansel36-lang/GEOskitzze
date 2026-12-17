@@ -92,6 +92,30 @@ assert.equal(back.nas!.features.length, sdoc.features.length)
 assert.throws(() => parseProjectPackage('{"schema":"x"}'), /Keine GEOskizzen/)
 console.log('PROJEKT-ROUNDTRIP OK')
 
+// NAS-Begleitdatei (*.info.json): Antragsgebiet + Geschäftszeichen, keine Personendaten
+const { parseNasInfoJson, withAntrag, antragOf } = await import('../src/lib/nas/antrag.ts')
+const info = parseNasInfoJson(
+  JSON.stringify({
+    USERNAME: 'x',
+    EMAIL: 'x@example.org',
+    FIRSTNAME: 'Erika',
+    GESCHÄFTSZEICHEN: '000-00-0000',
+    VERWENDUNGSZWECK: 'GVR',
+    BETR_FLURSTÜCKE: '000000-000-00001/0001',
+    ABRUFZEITPUNKT: '2026-01-01 10:00:00',
+    ANTRAGSGEBIET: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[['0', '0'], ['10', '0'], ['10', '5'], ['0', '0']]] } },
+  }),
+)!
+assert.equal(info.label, '000-00-0000')
+assert.equal(info.lines[0].length, 5)
+assert.deepEqual(info.lines[0][1], { x: 10, y: 0 })
+assert.ok(!JSON.stringify(info).includes('example.org') && !JSON.stringify(info).includes('Erika'))
+assert.equal(parseNasInfoJson('{"schema":"geoskizzen.project.v1"}'), null)
+const withA = withAntrag(withAntrag(sdoc, info), info)
+assert.equal(withA.features.filter((f) => f.typeName === 'Antragsgebiet').length, 1)
+assert.equal(antragOf(withA)?.properties.verwendungszweck, 'GVR')
+console.log('INFO.JSON OK')
+
 // Optional echte NAS-Datei: npx tsx scripts/test-nas.mts pfad/zur/datei.xml
 const realPath = process.argv[2]
 if (!realPath) process.exit(0)
@@ -114,3 +138,4 @@ console.log('REAL', {
   crs: rdoc.crsHint,
   sampleOwner: rdoc.features.filter((f) => f.owners.length).slice(0, 3),
 })
+
