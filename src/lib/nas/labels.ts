@@ -25,6 +25,11 @@ const LABELS: Record<string, string> = {
   signaturnummer: 'Signaturnummer',
   skalierung: 'Skalierung',
   drehwinkel: 'Drehwinkel',
+  geschaeftszeichen: 'Geschäftszeichen',
+  verwendungszweck: 'Verwendungszweck',
+  betroffeneFlurstuecke: 'Betroffene Flurstücke',
+  abrufzeitpunkt: 'Abrufzeitpunkt',
+  saum: 'Saum',
 }
 
 const TYPE_LABELS: Record<string, string> = {
