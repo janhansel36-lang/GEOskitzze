@@ -153,8 +153,17 @@ export function SketchCanvas({
   } | null>(null)
   const pointersRef = useRef<Map<number, Point>>(new Map())
   const snapHintRef = useRef<{ point: Point; kind: 'grid' | 'point' | null } | null>(null)
+  // Hintergrund (Raster + NAS) als fertiges Bild: Hover/Zeichnen/Ziehen kopiert es nur
+  const staticRef = useRef<{ canvas: HTMLCanvasElement; key: unknown[]; vp: Viewport } | null>(null)
+  // bis wann zuletzt per Mausrad gezoomt wurde – solange nur das Bild verschieben/skalieren
+  const wheelUntilRef = useRef(0)
 
-  const snapCandidates = useMemo(() => collectSnapPoints(nas, items), [nas, items])
+  // NAS-Fangpunkte nur bei neuer NAS sammeln, nicht bei jeder Bewegung beim Ziehen
+  const nasCandidates = useMemo(() => collectSnapPoints(nas, []), [nas])
+  const snapCandidates = useMemo(() => {
+    const own = collectSnapPoints(null, items)
+    return { survey: nasCandidates.survey, other: nasCandidates.other.concat(own.other) }
+  }, [nasCandidates, items])
   const candidatesRef = useRef(snapCandidates)
   useEffect(() => {
     candidatesRef.current = snapCandidates
@@ -223,20 +232,40 @@ export function SketchCanvas({
     const selSketchId = selectedSketchIdRef.current
     const box = plotBoxDraftRef.current || plotBoxRef.current
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.fillStyle = '#f4f1ea'
-    ctx.fillRect(0, 0, width, height)
-
-    if (showGridRef.current) drawGrid(ctx, width, height, vp, snapRef.current.gridMeters)
-
-    if (nasDoc) {
-      drawNasFeatures(ctx, nasDoc.features, vis, vp, {
-        paper: true,
-        viewW: width,
-        viewH: height,
-      })
-      if (selFeature) drawSelectionHighlight(ctx, selFeature, vp)
+    const key = [canvas.width, canvas.height, dpr, nasDoc, vis, showGridRef.current, snapRef.current.gridMeters]
+    let layer = staticRef.current
+    const sameData = !!layer && layer.key.every((v, i) => v === key[i])
+    const sameView =
+      sameData && layer!.vp.scale === vp.scale && layer!.vp.offsetX === vp.offsetX && layer!.vp.offsetY === vp.offsetY
+    // Beim Schwenken/Zoomen nur das fertige Bild verschieben; scharf neu gezeichnet wird am Ende der Geste
+    const interacting = !!panRef.current || !!pinchRef.current || performance.now() < wheelUntilRef.current
+    const blit = sameData && !sameView && interacting
+    if (!sameView && !blit) {
+      const off = layer?.canvas ?? document.createElement('canvas')
+      if (off.width !== canvas.width) off.width = canvas.width
+      if (off.height !== canvas.height) off.height = canvas.height
+      const octx = off.getContext('2d')
+      if (!octx) return
+      octx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      octx.fillStyle = '#f4f1ea'
+      octx.fillRect(0, 0, width, height)
+      if (showGridRef.current) drawGrid(octx, width, height, vp, snapRef.current.gridMeters)
+      if (nasDoc) drawNasFeatures(octx, nasDoc.features, vis, vp, { paper: true, viewW: width, viewH: height })
+      layer = staticRef.current = { canvas: off, key, vp: { ...vp } }
     }
+
+    if (blit) {
+      const k = vp.scale / layer!.vp.scale
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.fillStyle = '#f4f1ea'
+      ctx.fillRect(0, 0, width, height)
+      ctx.setTransform(k, 0, 0, k, (vp.offsetX - layer!.vp.offsetX * k) * dpr, (vp.offsetY - layer!.vp.offsetY * k) * dpr)
+    } else {
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+    }
+    ctx.drawImage(layer!.canvas, 0, 0)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    if (nasDoc && selFeature) drawSelectionHighlight(ctx, selFeature, vp)
 
     drawSketchItems(ctx, sketchItems, vp)
     if (draftItem) drawSketchItems(ctx, [draftItem], vp)
@@ -552,11 +581,15 @@ export function SketchCanvas({
 
   function onPointerUp(e: ReactPointerEvent) {
     pointersRef.current.delete(e.pointerId)
-    if (pointersRef.current.size < 2) pinchRef.current = null
+    if (pointersRef.current.size < 2 && pinchRef.current) {
+      pinchRef.current = null
+      paint()
+    }
 
     if (panRef.current) {
       panRef.current = null
       wrapRef.current?.classList.remove('is-panning')
+      paint()
       return
     }
 
@@ -622,6 +655,8 @@ export function SketchCanvas({
 
   function onWheel(e: ReactWheelEvent) {
     e.preventDefault()
+    wheelUntilRef.current = performance.now() + 200
+    window.setTimeout(paint, 220)
     const screen = localPoint(e)
     const delta = Math.max(-80, Math.min(80, e.deltaY))
     const factor = Math.exp(-delta * 0.0012)

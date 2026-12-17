@@ -32,13 +32,41 @@ export function drawNasFeatures(
   const paper = opts?.paper !== false
   const viewW = opts?.viewW ?? ctx.canvas.width
   const viewH = opts?.viewH ?? ctx.canvas.height
+  // Sichtbarer Weltausschnitt + Rand für Beschriftungen/Marker, die über die Fläche hinausragen
+  const margin = 300 / vp.scale
+  const minX = -vp.offsetX / vp.scale - margin
+  const maxX = (viewW - vp.offsetX) / vp.scale + margin
+  const maxY = vp.offsetY / vp.scale + margin
+  const minY = (vp.offsetY - viewH) / vp.scale - margin
   for (const kind of DRAW_ORDER) {
     if (!visibility[kind]) continue
     for (const feature of features) {
       if (feature.kind !== kind) continue
+      const b = featureBounds(feature)
+      if (b.maxX < minX || b.minX > maxX || b.maxY < minY || b.minY > maxY) continue
       drawFeature(ctx, feature, vp, paper, viewW, viewH)
     }
   }
+}
+
+type Bounds = { minX: number; minY: number; maxX: number; maxY: number }
+const boundsCache = new WeakMap<NasFeature, Bounds>()
+
+function featureBounds(feature: NasFeature): Bounds {
+  let b = boundsCache.get(feature)
+  if (b) return b
+  b = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity }
+  const add = (p: Point) => {
+    if (p.x < b!.minX) b!.minX = p.x
+    if (p.x > b!.maxX) b!.maxX = p.x
+    if (p.y < b!.minY) b!.minY = p.y
+    if (p.y > b!.maxY) b!.maxY = p.y
+  }
+  for (const r of feature.rings) r.forEach(add)
+  for (const l of feature.lines) l.forEach(add)
+  feature.points.forEach(add)
+  boundsCache.set(feature, b)
+  return b
 }
 
 function drawFeature(
@@ -74,7 +102,9 @@ function drawFeature(
       beginComplexPath(ctx, ring, feature.holes, vp)
       ctx.save()
       ctx.clip('evenodd')
-      drawHatch(ctx, feature.hatch, feature.hatchColor, feature.hatchSpacing, vp, viewW, viewH)
+      // Schraffur nur im Rechteck der Fläche (geschnitten mit der Ansicht) statt über den ganzen Bildschirm
+      const rect = screenRect(ring, vp, viewW, viewH)
+      if (rect) drawHatch(ctx, feature.hatch, feature.hatchColor, feature.hatchSpacing, vp, rect)
       ctx.restore()
     }
 
@@ -189,6 +219,25 @@ function drawFeature(
   ctx.restore()
 }
 
+function screenRect(ring: Point[], vp: Viewport, viewW: number, viewH: number) {
+  let x0 = Infinity
+  let y0 = Infinity
+  let x1 = -Infinity
+  let y1 = -Infinity
+  for (const p of ring) {
+    const s = worldToScreen(p, vp)
+    if (s.x < x0) x0 = s.x
+    if (s.x > x1) x1 = s.x
+    if (s.y < y0) y0 = s.y
+    if (s.y > y1) y1 = s.y
+  }
+  x0 = Math.max(x0, 0)
+  y0 = Math.max(y0, 0)
+  x1 = Math.min(x1, viewW)
+  y1 = Math.min(y1, viewH)
+  return x1 > x0 && y1 > y0 ? { x0, y0, x1, y1 } : null
+}
+
 function beginComplexPath(
   ctx: CanvasRenderingContext2D,
   exterior: Point[],
@@ -208,32 +257,29 @@ function drawHatch(
   color: string,
   spacingMeters: number,
   vp: Viewport,
-  width: number,
-  height: number,
+  r: { x0: number; y0: number; x1: number; y1: number },
 ) {
   const worldSp = Math.max(0.5, spacingMeters)
   const sp = Math.max(3, worldSp * vp.scale)
   const origin = worldToScreen({ x: 0, y: 0 }, vp)
-  // Phase relativ zum Weltursprung – Linien bleiben am Objekt haften
-  const ox = ((origin.x % sp) + sp) % sp
-  const oy = ((origin.y % sp) + sp) % sp
-  const phaseFwd = (((ox + oy) % sp) + sp) % sp
-  const phaseBack = (((ox - oy) % sp) + sp) % sp
+  // erste Gitterposition ≥ lo, die zur Phase (Weltursprung) passt – Linien bleiben am Objekt haften
+  const first = (lo: number, phase: number) => lo + ((((phase - lo) % sp) + sp) % sp)
 
   ctx.strokeStyle = color
   ctx.lineWidth = 1
   ctx.beginPath()
 
+  // vorwärts: x + y = c · rückwärts: x − y = c
   const diag = (back: boolean) => {
-    const span = width + height + sp * 2
-    const phase = back ? phaseBack : phaseFwd
-    for (let i = -span + phase; i < span; i += sp) {
-      if (back) {
-        ctx.moveTo(i, 0)
-        ctx.lineTo(i + height, height)
-      } else {
-        ctx.moveTo(i, height)
-        ctx.lineTo(i + height, 0)
+    if (back) {
+      for (let c = first(r.x0 - r.y1, origin.x - origin.y); c <= r.x1 - r.y0; c += sp) {
+        ctx.moveTo(c + r.y0, r.y0)
+        ctx.lineTo(c + r.y1, r.y1)
+      }
+    } else {
+      for (let c = first(r.x0 + r.y0, origin.x + origin.y); c <= r.x1 + r.y1; c += sp) {
+        ctx.moveTo(c - r.y1, r.y1)
+        ctx.lineTo(c - r.y0, r.y0)
       }
     }
   }
@@ -244,19 +290,19 @@ function drawHatch(
     diag(false)
     diag(true)
   } else if (pattern === 'horiz') {
-    for (let y = oy - sp; y < height + sp; y += sp) {
-      ctx.moveTo(0, y)
-      ctx.lineTo(width, y)
+    for (let y = first(r.y0, origin.y); y <= r.y1; y += sp) {
+      ctx.moveTo(r.x0, y)
+      ctx.lineTo(r.x1, y)
     }
   } else if (pattern === 'vert') {
-    for (let x = ox - sp; x < width + sp; x += sp) {
-      ctx.moveTo(x, 0)
-      ctx.lineTo(x, height)
+    for (let x = first(r.x0, origin.x); x <= r.x1; x += sp) {
+      ctx.moveTo(x, r.y0)
+      ctx.lineTo(x, r.y1)
     }
   } else if (pattern === 'dots') {
     ctx.fillStyle = color
-    for (let y = oy; y < height; y += sp) {
-      for (let x = ox; x < width; x += sp) {
+    for (let y = first(r.y0, origin.y); y <= r.y1; y += sp) {
+      for (let x = first(r.x0, origin.x); x <= r.x1; x += sp) {
         ctx.fillRect(x, y, 1.4, 1.4)
       }
     }
