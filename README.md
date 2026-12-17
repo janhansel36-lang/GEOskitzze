@@ -1,6 +1,6 @@
-# GEOskizzen (NAS)
+# GEOskizzen
 
-Skizzen-App für die Gebäudeeinmessung im Kataster. ALKIS-NAS als Hintergrund, Zeichnen mit Stift auf dem iPad, am PC oder auf dem Smartphone. Läuft im Browser und lässt sich als App installieren (PWA, offline nutzbar).
+Skizzen-App für die Gebäudeeinmessung im Kataster. ALKIS-NAS als Hintergrund, Zeichnen sie mit Stift auf dem iPad, am PC oder auf dem Smartphone. Läuft im Browser und lässt sich als App installieren (PWA, offline nutzbar).
 
 ## Starten
 
