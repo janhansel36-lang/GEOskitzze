@@ -302,18 +302,7 @@ export default function App() {
       const el = stageRef.current
       if (!el) return
       const { width, height } = el.getBoundingClientRect()
-      const antrag = antragOf(doc)?.lines[0]
-      const b = emptyBounds()
-      if (antrag) expandBounds(b, antrag)
-      // mit Antragsgebiet: darauf einpassen (etwas Rand), sonst ganze NAS
-      const pad = antrag ? Math.max(b.maxX - b.minX, b.maxY - b.minY) * 0.15 : 0
-      setViewport(
-        fitBoundsToView(
-          antrag ? { minX: b.minX - pad, minY: b.minY - pad, maxX: b.maxX + pad, maxY: b.maxY + pad } : doc.bounds,
-          width,
-          height,
-        ),
-      )
+      setViewport(fitBoundsToView(doc.bounds, width, height))
     })
     if (window.innerWidth >= 768) setPanelOpen(true)
   }, [])
@@ -561,6 +550,17 @@ export default function App() {
     if (!nas || !stageRef.current) return
     const { width, height } = stageRef.current.getBoundingClientRect()
     setViewport(fitBoundsToView(nas.bounds, width, height))
+  }, [nas])
+
+  /** Optional: auf das beauftragte Gebiet aus der info.json zoomen */
+  const fitAntrag = useCallback(() => {
+    const ring = antragOf(nas)?.lines[0]
+    if (!ring || !stageRef.current) return
+    const { width, height } = stageRef.current.getBoundingClientRect()
+    const b = emptyBounds()
+    expandBounds(b, ring)
+    const pad = Math.max(b.maxX - b.minX, b.maxY - b.minY) * 0.15
+    setViewport(fitBoundsToView({ minX: b.minX - pad, minY: b.minY - pad, maxX: b.maxX + pad, maxY: b.maxY + pad }, width, height))
   }, [nas])
 
   const applyScale = useCallback(() => {
@@ -1116,6 +1116,7 @@ export default function App() {
               onClearNas={clearNas}
               onVisibilityChange={setVisibility}
               onFit={fitView}
+              onFitAntrag={fitAntrag}
               onScaleDenominator={setScaleDenominator}
               onApplyScale={applyScale}
               onClearSelection={() => setSelected(null)}

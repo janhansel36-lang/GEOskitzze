@@ -80,6 +80,7 @@ type Props = {
   onClearNas: () => void
   onVisibilityChange: (next: NasLayerVisibility) => void
   onFit: () => void
+  onFitAntrag: () => void
   onScaleDenominator: (n: number) => void
   onApplyScale: () => void
   onClearSelection: () => void
@@ -97,6 +98,7 @@ export function NasPanel({
   onClearNas,
   onVisibilityChange,
   onFit,
+  onFitAntrag,
   onScaleDenominator,
   onApplyScale,
   onClearSelection,
@@ -367,6 +369,14 @@ export function NasPanel({
                   </IconButton>
                   <span>Ansicht einpassen</span>
                 </div>
+                {antrag && (
+                  <div className="flex items-center gap-2">
+                    <IconButton label="Beauftragtes Flurstück ansehen" onClick={onFitAntrag}>
+                      <LandPlot size={16} />
+                    </IconButton>
+                    <span>Beauftragtes Flurstück ansehen</span>
+                  </div>
+                )}
               </div>
             )}
           </section>
